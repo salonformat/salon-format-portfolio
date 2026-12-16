@@ -15,7 +15,7 @@ const caseUrl = (slug: string) => `${prefix}/projects/${slug}`;
 const tr = <T,>(values: Record<Language, T>) => values[lang];
 
 const ui = {
-  nav: tr({ en:['Projects','About','Contact'], de:['Projekte','Über uns','Kontakt'], fr:['Projets','À propos','Contact'] }),
+  nav: tr({ en:['Projects','About me','Contact'], de:['Projekte','Über mich','Kontakt'], fr:['Projets','À propos de moi','Contact'] }),
   hero: tr({ en:'Salon Format helps organisations turn knowledge into visual, interactive experiences people want to explore.', de:'Salon Format verwandelt Wissen in visuelle, interaktive Experiences, die Menschen gerne erkunden.', fr:'Salon Format transforme les savoirs en expériences visuelles et interactives que l’on a envie d’explorer.' }),
   heroPrimary: tr({ en:'Interactive learning for museums, organisations and young audiences.', de:'Interaktives Lernen für Museen, Organisationen und junge Zielgruppen.', fr:'Des expériences d’apprentissage interactives pour les musées, les organisations et les jeunes publics.' }),
   heroLead: tr({ en:'Interactive learning', de:'Interaktives Lernen', fr:'Apprentissage interactif' }),
@@ -36,7 +36,7 @@ const ui = {
   live: tr({ en:'Open live experience', de:'Experience öffnen', fr:'Ouvrir l’expérience' }),
   how: tr({ en:'How a project takes shape', de:'Vom Thema zur Experience', fr:'Comment un projet prend forme' }),
   howIntro: tr({ en:'A project might begin with a collection, a research question, a course or a piece of specialist knowledge.', de:'Am Anfang steht eine Sammlung, eine Frage, ein Kurs oder Fachwissen, das einen guten Zugang braucht.', fr:'Un projet peut commencer par une collection, une question de recherche, un cours ou un savoir spécialisé.' }),
-  about: tr({ en:'About', de:'Über uns', fr:'À propos' }),
+  about: tr({ en:'About me', de:'Über mich', fr:'À propos de moi' }),
   aboutLabel: tr({ en:'Independent collaborative practice', de:'Unabhängige, kollaborative Praxis', fr:'Pratique indépendante et collaborative' }),
   contactLabel: tr({ en:'Start a conversation', de:'Ins Gespräch kommen', fr:'Échangeons' }),
   contact: tr({ en:'Have a subject people should want to explore?', de:'Gibt es ein Thema, das Menschen gerne erkunden sollen?', fr:'Un sujet que le public devrait avoir envie d’explorer ?' }),
@@ -128,7 +128,28 @@ const heroExperience = {
 
     <section class="practice-band"><header><h2>{ui.practiceTitle}</h2><p>{ui.practiceIntro}</p></header><div class="practice-fields">{practices.map((practice)=><article><h3>{practice[0]}</h3><p>{practice[1]}</p></article>)}</div></section>
 
-    <section class="project-library" id="projects"><header class="section-intro"><h2>{ui.all}</h2><p>{ui.allIntro}</p></header>{(['culture','work','nature'] as const).map(group=>{const items=projects.filter(project=>project.group===group).sort((a,b)=>(projectOrder[a.slug ?? ''] ?? 99)-(projectOrder[b.slug ?? ''] ?? 99));return <section class="library-group"><header><h3>{groupNames[group]}</h3><span>{items.length}</span></header><div class="project-grid">{items.map(project=>{const key=project.slug ?? 'coquillages';return <article class:list={['project-card', `project-card--${key}`, { 'project-card--lead': leadProjects.has(key) }]} style={`--project-color:${project.color}`}><a class="project-card-image" href={project.slug?caseUrl(project.slug):project.live}><img src={`${base}${project.image}`} alt="" loading="lazy" /></a><div class="project-card-copy"><div class="project-meta"><span class="project-number">{projectNumbers[key]}</span><span class="project-format">{projectFormats[key]}</span><span class="project-topic">{project.tags.at(-1)}</span></div><h4><a href={project.slug?caseUrl(project.slug):project.live}>{project.title}</a></h4><p>{project.text}</p><div class="project-actions">{project.slug&&<a href={caseUrl(project.slug)}>{ui.caseStudy} <span>→</span></a>}<a class="live-action" href={project.live}>{ui.live} <span>↗</span></a></div></div></article>})}</div></section>})}</section>
+    <section class="project-library" id="projects">
+      <header class="section-intro"><h2>{ui.all}</h2><p>{ui.allIntro}</p></header>
+      <nav class="project-jump-nav" aria-label={tr({en:'Project categories',de:'Projektkategorien',fr:'Catégories de projets'})}>
+        {(['culture','work','nature'] as const).map(group=><a href={`#projects-${group}`}>{groupNames[group]}</a>)}
+      </nav>
+      {(['culture','work','nature'] as const).map(group=>{
+        const items=projects.filter(project=>project.group===group).sort((a,b)=>(projectOrder[a.slug ?? ''] ?? 99)-(projectOrder[b.slug ?? ''] ?? 99));
+        const revealLabel=tr({en:`Show all ${items.length} projects`,de:`Alle ${items.length} Projekte zeigen`,fr:`Voir les ${items.length} projets`});
+        const closeLabel=tr({en:'Show fewer projects',de:'Weniger Projekte zeigen',fr:'Réduire la liste'});
+        return <section class:list={['library-group',`library-group--${group}`]} id={`projects-${group}`} data-project-group>
+          <header><h3>{groupNames[group]}</h3><span>{items.length}</span></header>
+          <div class="project-grid">{items.map(project=>{
+            const key=project.slug ?? 'coquillages';
+            return <article class:list={['project-card', `project-card--${key}`, { 'project-card--lead': leadProjects.has(key) }]} style={`--project-color:${project.color}`}>
+              <a class="project-card-image" href={project.slug?caseUrl(project.slug):project.live}><img src={`${base}${project.image}`} alt="" loading="lazy" /></a>
+              <div class="project-card-copy"><div class="project-meta"><span class="project-number">{projectNumbers[key]}</span><span class="project-format">{projectFormats[key]}</span><span class="project-topic">{project.tags.at(-1)}</span></div><h4><a href={project.slug?caseUrl(project.slug):project.live}>{project.title}</a></h4><p>{project.text}</p><div class="project-actions">{project.slug&&<a href={caseUrl(project.slug)}>{ui.caseStudy} <span>→</span></a>}<a class="live-action" href={project.live}>{ui.live} <span>↗</span></a></div></div>
+            </article>
+          })}</div>
+          {items.length>3&&<button class="project-group-toggle" type="button" data-reveal-label={revealLabel} data-close-label={closeLabel} aria-expanded="false">{revealLabel}</button>}
+        </section>
+      })}
+    </section>
 
     <section class="working-method"><header><h2>{ui.how}</h2><p>{ui.howIntro}</p></header><p class="method-statement">{methodStatement}</p></section>
 
@@ -174,6 +195,16 @@ const heroExperience = {
         revealObserver.observe(projectReveal);
       }
     }
+
+    document.querySelectorAll('[data-project-group]').forEach((group) => {
+      const toggle = group.querySelector('.project-group-toggle');
+      if (!toggle) return;
+      toggle.addEventListener('click', () => {
+        const expanded = group.classList.toggle('is-expanded');
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.textContent = expanded ? toggle.dataset.closeLabel : toggle.dataset.revealLabel;
+      });
+    });
   </script>
 </body>
 </html>
