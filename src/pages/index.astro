@@ -10,306 +10,170 @@ import type { Language } from '../i18n/translations';
 
 const base = import.meta.env.BASE_URL;
 const { lang = 'en' } = Astro.props as { lang?: Language };
-const shellCopy = {
-  en: { group: 'Nature & discovery', count: '2 projects', body: 'How do mussels and sea snails grow their shells?', action: 'Dive in' },
-  de: { group: 'Natur entdecken', count: '2 Projekte', body: 'Wie wachsen Muscheln und Meeresschnecken?', action: 'Eintauchen' },
-  fr: { group: 'Découvrir la nature', count: '2 projets', body: 'Comment se forment leurs coquilles ?', action: 'Plonger' }
-}[lang];
-const shellsUrl = `https://salonformat.github.io/coquillages/?lang=${lang}&v=mobile-ready-24#start`;
+const prefix = lang === 'en' ? '' : `/${lang}`;
+const caseUrl = (slug: string) => `${prefix}/projects/${slug}`;
+const tr = <T,>(values: Record<Language, T>) => values[lang];
+
+const ui = {
+  nav: tr({ en:['Projects','About','Contact'], de:['Projekte','Über uns','Kontakt'], fr:['Projets','À propos','Contact'] }),
+  hero: tr({ en:'Salon Format helps organisations turn knowledge into visual, interactive experiences people want to explore.', de:'Salon Format verwandelt Wissen in visuelle, interaktive Experiences, die Menschen gerne erkunden.', fr:'Salon Format transforme les savoirs en expériences visuelles et interactives que l’on a envie d’explorer.' }),
+  heroPrimary: tr({ en:'Interactive learning for museums, organisations and young audiences.', de:'Interaktives Lernen für Museen, Organisationen und junge Zielgruppen.', fr:'Des expériences d’apprentissage interactives pour les musées, les organisations et les jeunes publics.' }),
+  heroLead: tr({ en:'Interactive learning', de:'Interaktives Lernen', fr:'Apprentissage interactif' }),
+  heroAudience: tr({ en:'for museums, organisations and young audiences.', de:'für Museen, Organisationen und junge Zielgruppen.', fr:'pour les musées, les organisations et les jeunes publics.' }),
+  heroSkills: tr({ en:'Learning design · Illustration · Digital interaction', de:'Learning Design · Illustration · Digitale Interaktion', fr:'Learning design · Illustration · Interaction numérique' }),
+  heroTitle: tr({ en:'Learning, made visual.', de:'Lernen wird sichtbar.', fr:'Apprendre par l’image.' }),
+  heroExplain: tr({ en:'Salon Format turns stories, research and specialist knowledge into visual, interactive learning experiences for museums, organisations and young audiences.', de:'Salon Format macht aus Geschichten, Forschung und Fachwissen visuelle, interaktive Lernerlebnisse für Museen, Organisationen und junge Zielgruppen.', fr:'Salon Format transforme les récits, la recherche et les savoirs spécialisés en expériences d’apprentissage visuelles et interactives pour les musées, les organisations et les jeunes publics.' }),
+  heroCredit: tr({ en:'Concept, design and illustration by Isabella Kohout.', de:'Konzept, Design und Illustration von Isabella Kohout.', fr:'Concept, design et illustration par Isabella Kohout.' }),
+  view: tr({ en:'View selected work', de:'Ausgewählte Projekte', fr:'Voir les projets' }),
+  selectedProjects: tr({ en:'Selected projects', de:'Ausgewählte Projekte', fr:'Projets à découvrir' }),
+  projectHint: tr({ en:'Open a project to see more', de:'Projekt öffnen und mehr entdecken', fr:'Ouvrir un projet pour en voir plus' }),
+  scratch: tr({ en:'Scratch to reveal', de:'Freirubbeln', fr:'Grattez pour découvrir' }),
+  practiceTitle: tr({ en:'What I create', de:'Was ich entwickle', fr:'Ce que je conçois' }),
+  practiceIntro: tr({ en:'I turn subjects, stories and specialist knowledge into experiences that invite people in.', de:'Ich übersetze Themen, Geschichten und Fachwissen in visuelle Experiences, die neugierig machen und zum Entdecken einladen.', fr:'Je transforme sujets, récits et savoirs spécialisés en expériences accessibles et engageantes.' }),
+  all: tr({ en:'All projects', de:'Alle Projekte', fr:'Tous les projets' }),
+  allIntro: tr({ en:'Every project at a glance. Read the case study for the thinking behind it, or open the experience and try it yourself.', de:'Hier sind alle Projekte auf einen Blick. Du kannst direkt in eine Experience einsteigen oder in der Case Study mehr über Idee und Gestaltung erfahren.', fr:'Tous les projets en un coup d’œil. Découvrez les coulisses dans l’étude de cas ou essayez directement l’expérience.' }),
+  caseStudy: tr({ en:'Read case study', de:'Case Study lesen', fr:'Voir l’étude de cas' }),
+  live: tr({ en:'Open live experience', de:'Experience öffnen', fr:'Ouvrir l’expérience' }),
+  how: tr({ en:'How a project takes shape', de:'Vom Thema zur Experience', fr:'Comment un projet prend forme' }),
+  howIntro: tr({ en:'A project might begin with a collection, a research question, a course or a piece of specialist knowledge.', de:'Am Anfang steht eine Sammlung, eine Frage, ein Kurs oder Fachwissen, das einen guten Zugang braucht.', fr:'Un projet peut commencer par une collection, une question de recherche, un cours ou un savoir spécialisé.' }),
+  about: tr({ en:'About', de:'Über uns', fr:'À propos' }),
+  aboutLabel: tr({ en:'Independent collaborative practice', de:'Unabhängige, kollaborative Praxis', fr:'Pratique indépendante et collaborative' }),
+  contactLabel: tr({ en:'Start a conversation', de:'Ins Gespräch kommen', fr:'Échangeons' }),
+  contact: tr({ en:'Have a subject people should want to explore?', de:'Gibt es ein Thema, das Menschen gerne erkunden sollen?', fr:'Un sujet que le public devrait avoir envie d’explorer ?' }),
+  contactBody: tr({ en:'Tell me what you are working on. I can start with a short conversation about the audience, the setting and what the experience needs to do.', de:'Erzähl mir, woran du arbeitest. Ich kann mit einem kurzen Gespräch über Zielgruppe, Kontext und Aufgabe der Experience beginnen.', fr:'Parlez-moi de votre projet. Je peux commencer par un court échange sur le public, le contexte et le rôle de l’expérience.' }),
+};
+
+const practices = tr({
+  en:[['Museums, culture & science','Digital interpretation and visual science communication that make collections, research and complex ideas easier to explore.'],['Learning at work','Onboarding, professional learning and courses built around real situations at work.'],['Young audiences','Visual investigations that help children and families ask, test and discover.']],
+  de:[['Museen, Kultur & Wissenschaft','Digitale Vermittlung und visuelle Wissenschaftskommunikation, die Sammlungen, Forschung und komplexe Themen zugänglich machen.'],['Lernen im Beruf','Onboarding, Weiterbildung und Kurse, die an echten Situationen im Arbeitsalltag ansetzen.'],['Junge Zielgruppen','Visuelle Entdeckungsreisen, bei denen Kinder und Familien fragen, ausprobieren und selbst herausfinden.']],
+  fr:[['Musées, culture & sciences','Médiation numérique et communication scientifique visuelle pour explorer collections, recherches et sujets complexes.'],['Apprendre au travail','Onboarding, formation professionnelle et cours ancrés dans des situations concrètes.'],['Jeunes publics','Des explorations visuelles pour questionner, essayer et découvrir en famille.']]
+});
+
+const projects = [
+  {group:'culture',slug:'advent',title:'Atelier des possibles',image:'images/advent/cover.png',color:'#2524db',text:tr({en:'24 women artists, short stories and a creative experiment for every day.',de:'24 Künstlerinnen, kurze Geschichten und jeden Tag ein kreatives Experiment.',fr:'24 artistes, de courtes histoires et une expérience créative chaque jour.'}),tags:tr({en:['Art learning','Seasonal'],de:['Kunstvermittlung','Saisonal'],fr:['Médiation artistique','Saisonnier']}),live:`https://advent.salonformat.com/?lang=${lang}`},
+  {group:'culture',slug:'what-stays',title:tr({en:'What stays?',de:'Was bleibt?',fr:'Qu’est-ce qui reste ?'}),image:'images/what-stays/harvesters-met.jpg',color:'#ed1c24',text:tr({en:'Look, draw from memory and discover what your eyes held on to.',de:'Anschauen, aus der Erinnerung zeichnen und entdecken, was hängen bleibt.',fr:'Regarder, dessiner de mémoire et découvrir ce que le regard a retenu.'}),tags:tr({en:['Museums','Visual memory'],de:['Museum','Visuelles Gedächtnis'],fr:['Musées','Mémoire visuelle']}),live:`https://museumexperience.salonformat.com/?lang=${lang}`},
+  {group:'culture',slug:'infinite',title:'Into the Infinite',image:'images/kusama/figure.png',color:'#f0362f',text:tr({en:'An interactive introduction to repetition, perception and Kusama’s work.',de:'Eine interaktive Einführung in Wiederholung, Wahrnehmung und Kusamas Werk.',fr:'Une introduction interactive à la répétition, la perception et l’œuvre de Kusama.'}),tags:tr({en:['Art','Perception'],de:['Kunst','Wahrnehmung'],fr:['Art','Perception']}),live:'https://infinite.salonformat.com/'},
+  {group:'culture',slug:'emilie',title:'Emilie Flöge',image:'images/emilie/figure.png',color:'#17100e',text:tr({en:'Clothing, movement and creative freedom in a digital museum experience.',de:'Kleidung, Bewegung und kreative Freiheit als digitale Museumsexperience.',fr:'Vêtement, mouvement et liberté créative dans une expérience muséale numérique.'}),tags:tr({en:['Fashion history','Interaction'],de:['Modegeschichte','Interaktion'],fr:['Histoire de la mode','Interaction']}),live:`https://emilie.salonformat.com/?lang=${lang}`},
+  {group:'culture',slug:'formgefuehl',title:'Formgefühl',image:'images/formgefuehl/room.png',color:'#b74332',text:tr({en:'Create a pattern and enter the space it makes.',de:'Ein Muster gestalten und den daraus entstehenden Raum betreten.',fr:'Créer un motif puis entrer dans l’espace qu’il compose.'}),tags:tr({en:['Design history','Making'],de:['Designgeschichte','Gestalten'],fr:['Histoire du design','Création']}),live:`https://form.salonformat.com/?lang=${lang}`},
+  {group:'culture',slug:'jardin',title:'Un jardin à soi',image:'images/jardin/flowers.jpg',color:'#173f3a',text:tr({en:'Discover art on fabric and create a pattern of your own.',de:'Kunst auf Stoff entdecken und ein eigenes Muster gestalten.',fr:'Découvrir l’art sur tissu et créer son propre motif.'}),tags:tr({en:['Textiles','Pattern'],de:['Textil','Muster'],fr:['Textile','Motif']}),live:`https://salonformat.github.io/jardin/#/${lang}/jardin`},
+  {group:'culture',slug:'hotel',title:'Hotel Wien',image:'images/hotel/house.jpg',color:'#5b4034',text:tr({en:'Six hotels tell how travel and overnight stays changed since 1600.',de:'Sechs Hotels erzählen, wie sich Reisen und Übernachten seit 1600 verändert haben.',fr:'Six hôtels racontent l’évolution du voyage et de l’hébergement depuis 1600.'}),tags:tr({en:['History','City'],de:['Geschichte','Stadt'],fr:['Histoire','Ville']}),live:'https://salonformat.github.io/hotel/'},
+  {group:'work',slug:'first-aid',title:tr({en:'What if I get it wrong?',de:'Was, wenn ich etwas falsch mache?',fr:'Et si je me trompe ?'}),image:'images/first-aid/experience-preview.png',color:'#b8cac5',text:tr({en:'A bilingual first-aid experience that makes room for uncertainty.',de:'Eine zweisprachige Erste-Hilfe-Experience, die Unsicherheit ernst nimmt.',fr:'Une expérience bilingue de premiers secours qui fait place à l’incertitude.'}),tags:tr({en:['Training','First aid'],de:['Weiterbildung','Erste Hilfe'],fr:['Formation','Premiers secours']}),live:'https://salonformat.github.io/learning-experience-medizin/'},
+  {group:'work',slug:'learning',title:'Learning, Differently',image:'images/learning-differently-preview.png',color:'#efe949',text:tr({en:'A short course for designing around a learner’s real situation.',de:'Ein kurzer Kurs, der von der echten Situation der Lernenden ausgeht.',fr:'Un cours court qui part de la situation réelle des apprenant·es.'}),tags:tr({en:['Course design','Inclusive'],de:['Kursdesign','Inklusiv'],fr:['Conception de cours','Inclusif']}),live:'https://getlarge.github.io/learning-differently/'},
+  {group:'work',slug:'hr',title:'First 100 Days',image:'images/first-100-days/journey-ink.png',color:'#2524db',text:tr({en:'An adaptable onboarding journey connected to real work.',de:'Eine anpassbare Onboarding-Reise für echte Arbeitssituationen.',fr:'Un parcours d’intégration adaptable, relié au travail réel.'}),tags:tr({en:['Onboarding','HR'],de:['Onboarding','HR'],fr:['Onboarding','RH']}),live:'https://hr.salonformat.com/'},
+  {group:'nature',slug:'elio',title:tr({en:'Elio’s Ocean Investigation',de:'Elios Meeresforschung',fr:'L’enquête océanique d’Elio'}),image:'images/elio/ocean-collage.png',color:'#062c49',text:tr({en:'A child’s drawing becomes an investigation into ocean habitats.',de:'Die Zeichnung eines Kindes wird zur Erforschung von Lebensräumen im Meer.',fr:'Le dessin d’un enfant devient une enquête sur les habitats marins.'}),tags:tr({en:['Young audiences','Science'],de:['Junge Zielgruppen','Wissenschaft'],fr:['Jeunes publics','Sciences']}),live:`https://ocean.salonformat.com/${lang}/`},
+  {group:'nature',title:'Coquillages',image:'images/coquillages/atlantic.webp',color:'#183b62',text:tr({en:'How do mussels and sea snails grow their shells?',de:'Wie wachsen Muscheln und Meeresschnecken?',fr:'Comment les coquillages fabriquent-ils leur coquille ?'}),tags:tr({en:['Nature','Science'],de:['Natur','Wissenschaft'],fr:['Nature','Sciences']}),live:`https://salonformat.github.io/coquillages/?lang=${lang}&v=mobile-ready-24#start`}
+];
+
+const groupNames = tr({en:{culture:'Culture & museums',work:'Learning at work',nature:'Nature & science'},de:{culture:'Kultur & Museen',work:'Lernen im Beruf',nature:'Natur & Wissenschaft'},fr:{culture:'Culture & musées',work:'Apprendre au travail',nature:'Nature & sciences'}});
+const projectFormats: Record<string, string> = {
+  'what-stays': tr({en:'Interactive museum experience',de:'Interaktive Museumsexperience',fr:'Expérience muséale interactive'}),
+  formgefuehl: tr({en:'Interactive museum experience',de:'Interaktive Museumsexperience',fr:'Expérience muséale interactive'}),
+  jardin: tr({en:'Interactive art experience',de:'Interaktive Kunstexperience',fr:'Expérience artistique interactive'}),
+  emilie: tr({en:'Digital museum experience',de:'Digitale Museumsexperience',fr:'Expérience muséale numérique'}),
+  infinite: tr({en:'Interactive art experience',de:'Interaktive Kunstexperience',fr:'Expérience artistique interactive'}),
+  hotel: tr({en:'Interactive history experience',de:'Interaktive Geschichtsexperience',fr:'Expérience historique interactive'}),
+  advent: tr({en:'Digital art calendar',de:'Digitaler Kunstkalender',fr:'Calendrier artistique numérique'}),
+  hr: tr({en:'Onboarding experience',de:'Onboarding-Experience',fr:'Parcours d’intégration interactif'}),
+  'first-aid': tr({en:'Professional learning experience',de:'Interaktive Weiterbildung',fr:'Expérience de formation professionnelle'}),
+  learning: tr({en:'Interactive learning course',de:'Interaktiver Lernkurs',fr:'Cours d’apprentissage interactif'}),
+  elio: tr({en:'Interactive science experience',de:'Interaktive Wissenschaftsexperience',fr:'Expérience scientifique interactive'}),
+  coquillages: tr({en:'Interactive science experience',de:'Interaktive Wissenschaftsexperience',fr:'Expérience scientifique interactive'}),
+};
+const projectNumbers: Record<string, string> = {
+  'what-stays':'01', formgefuehl:'02', jardin:'03', emilie:'04', infinite:'05', hotel:'06', advent:'07',
+  hr:'08', 'first-aid':'09', learning:'10', elio:'11', coquillages:'12'
+};
+const projectOrder: Record<string, number> = {
+  'what-stays': 0,
+  formgefuehl: 1,
+  jardin: 2,
+  emilie: 3,
+  infinite: 4,
+  hotel: 5,
+  advent: 6,
+  hr: 0,
+  'first-aid': 1,
+  learning: 2,
+  elio: 0,
+  coquillages: 1,
+};
+const leadProjects = new Set(['what-stays', 'hr', 'elio', 'coquillages']);
+const methodStatement = tr({
+  en:'I look for the clearest way into the subject: who it is for, what should become understandable and what people can do rather than only read. From there, story, illustration and interaction grow together — and the experience is tried, adjusted and made ready for its real setting.',
+  de:'Ich beginne bei den Menschen, für die das Projekt gedacht ist: Was sollen sie verstehen? Was können sie selbst ausprobieren? Daraus entwickle ich eine klare Geschichte und verbinde sie mit Illustration und Interaktion. Anschließend teste und überarbeite ich die Experience, bis sie in ihrem echten Umfeld funktioniert.',
+  fr:'Je cherche l’entrée la plus claire dans le sujet : à qui s’adresse-t-il, que doit-on comprendre et que peut-on faire plutôt que simplement lire ? Le récit, l’illustration et l’interaction se construisent ensuite ensemble, jusqu’à ce que l’expérience soit testée, affinée et prête pour son contexte réel.'
+});
+const heroExperience = {
+  form: `https://form.salonformat.com/?lang=${lang}`,
+  jardin: `https://salonformat.github.io/jardin/#/${lang}/jardin`,
+  elio: `https://ocean.salonformat.com/${lang}/`,
+};
 ---
 
 <!doctype html>
 <html lang={lang}>
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="description" content="Salon Format — interactive learning experiences by Isabella Kohout." />
-    <link rel="icon" type="image/png" href={`${base}brand/salon-format-mark.png`} />
-    <title>Salon Format — Learning Experience Design</title>
-  </head>
-  <body>
-    <!--
-    THESIS: A learning portfolio that begins with a person, not a platform, and refuses the standard white project-grid hero.
-    OWN-WORLD: Cobalt-blue studio field, flat modular color sections, Della Respira, Josefin Sans, and Isabella's illustration as the connective tissue.
-    STORY: Meet Salon Format, see learner-centred work in action, understand Isabella's combined practice, then start a conversation.
-    FIRST VIEWPORT: Wordmark and learner-first claim sit left; an abstract learning sequence connects colored forms on the right; the yellow featured project rises into the bottom edge as the primary onward action.
-    FORM: Contemporary Learning Salon, grounded candidate 6, seed 229794fb.
-    FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
-    -->
-    <header class="site-header">
-      <a class="mark-link" href="#top" aria-label="Salon Format home">
-        <img src={`${base}brand/salon-format-mark.png`} alt="" />
-      </a>
-        <nav aria-label="Primary navigation">
-        <a href="#about">About</a>
-        <a href="#projects">Projects</a>
-        <a href="#contact">Contact</a>
-        </nav>
-        <LanguageSwitch lang={lang} />
-    </header>
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width" /><meta name="description" content={ui.hero} /><link rel="icon" type="image/png" href={`${base}brand/salon-format-mark.png`} /><title>Salon Format — Learning Experience Design</title></head>
+<body>
+  <header class="site-header"><a class="mark-link" href={`${prefix}/#top`} aria-label="Salon Format home"><img src={`${base}brand/salon-format-wordmark-only.png`} alt="Salon Format" /></a><nav aria-label="Primary navigation"><a href="#projects">{ui.nav[0]}</a><a href="#about">{ui.nav[1]}</a><a href="#contact">{ui.nav[2]}</a></nav><LanguageSwitch lang={lang} /></header>
+  <main id="top">
+    <section class="hero hero-editorial">
+      <div class="hero-statement"><h1>{ui.heroTitle}</h1><div><p>{ui.heroExplain}</p><small>{ui.heroCredit}</small></div></div>
+      <div class="hero-project-heading"><span>{ui.selectedProjects}</span><span>{ui.projectHint} ↘</span></div>
+      <div class="hero-project-wall" data-project-reveal aria-label={ui.view}>
+        <div class="hero-slide hero-slide--form"><span class="hero-slide-media"><img src={`${base}images/formgefuehl/editor-preview.jpg`} alt="" decoding="async" fetchpriority="high" /><iframe data-src={heroExperience.form} title={tr({en:'Animated preview of Formgefühl',de:'Animierte Vorschau von Formgefühl',fr:'Aperçu animé de Formgefühl'})} tabindex="-1" aria-hidden="true"></iframe></span><a class="hero-slide-link" href={caseUrl('formgefuehl')} aria-label={tr({en:'Open the Formgefühl case study',de:'Case Study zu Formgefühl öffnen',fr:'Ouvrir l’étude de cas Formgefühl'})}></a><span class="hero-slide-caption"><small>{tr({en:'Museum learning',de:'Museumsvermittlung',fr:'Médiation muséale'})}</small><b>Formgefühl</b><em>{tr({en:'Create a pattern, watch repetition change it, then step inside your design.',de:'Ein Muster gestalten, die Wirkung der Wiederholung sehen und den eigenen Entwurf betreten.',fr:'Créer un motif, observer l’effet de la répétition puis entrer dans son propre dessin.'})}</em></span></div>
+        <div class="hero-slide hero-slide--jardin"><span class="hero-slide-media"><img src={`${base}images/jardin/flowers-preview.jpg`} alt="" decoding="async" /><iframe data-src={heroExperience.jardin} title={tr({en:'Animated preview of Un jardin à soi',de:'Animierte Vorschau von Un jardin à soi',fr:'Aperçu animé d’Un jardin à soi'})} tabindex="-1" aria-hidden="true"></iframe></span><a class="hero-slide-link" href={caseUrl('jardin')} aria-label={tr({en:'Open the Un jardin à soi case study',de:'Case Study zu Un jardin à soi öffnen',fr:'Ouvrir l’étude de cas Un jardin à soi'})}></a><span class="hero-slide-caption"><small>{tr({en:'Art & textiles',de:'Kunst & Textil',fr:'Art & textile'})}</small><b>Un jardin à soi</b><em>{tr({en:'Discover art on fabric and compose a pattern of your own.',de:'Kunst auf Stoff entdecken und ein eigenes Muster komponieren.',fr:'Découvrir l’art sur tissu et composer son propre motif.'})}</em></span></div>
+        <div class="hero-slide hero-slide--elio"><span class="hero-slide-media"><img src={`${base}images/elio/twilight-world-preview.jpg`} alt="" decoding="async" /><iframe data-src={heroExperience.elio} title={tr({en:'Animated preview of Elio’s Ocean Investigation',de:'Animierte Vorschau von Elios Meeresforschung',fr:'Aperçu animé de l’enquête océanique d’Elio'})} tabindex="-1" aria-hidden="true"></iframe></span><a class="hero-slide-link" href={caseUrl('elio')} aria-label={tr({en:'Open the Elio’s Ocean Investigation case study',de:'Case Study zu Elios Meeresforschung öffnen',fr:'Ouvrir l’étude de cas de l’enquête océanique d’Elio'})}></a><span class="hero-slide-caption"><small>{tr({en:'Young audiences',de:'Junge Zielgruppen',fr:'Jeunes publics'})}</small><b>{tr({en:'Elio’s Ocean Investigation',de:'Elios Meeresforschung',fr:'L’enquête océanique d’Elio'})}</b><em>{tr({en:'Investigate what a creature needs to survive in the ocean.',de:'Erforschen, was ein Lebewesen zum Überleben im Meer braucht.',fr:'Découvrir ce dont un animal a besoin pour survivre dans l’océan.'})}</em></span></div>
+      </div>
+    </section>
 
-    <main id="top">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <img class="wordmark" src={`${base}brand/salon-format-wordmark-only.png`} alt="Salon Format" />
-          <h1 id="hero-title">Salon Format helps organisations turn knowledge into visual, interactive experiences people want to explore.</h1>
-          <a class="hero-project-link" href="#projects">View projects <span class="ui-arrow ui-arrow-down" aria-hidden="true"></span></a>
-        </div>
-        <div class="scratch-reveal" role="button" tabindex="0" aria-label="Scratch to reveal what Salon Format brings together">
-          <div class="scratch-underlay" aria-hidden="true">
-            <span>Learning</span>
-            <span>Design</span>
-            <span>Interaction</span>
-          </div>
-          <canvas class="scratch-canvas" aria-hidden="true"></canvas>
-          <p class="scratch-prompt">Scratch to reveal</p>
-        </div>
-      </section>
+    <section class="practice-band"><header><h2>{ui.practiceTitle}</h2><p>{ui.practiceIntro}</p></header><div class="practice-fields">{practices.map((practice)=><article><h3>{practice[0]}</h3><p>{practice[1]}</p></article>)}</div></section>
 
-      <section class="project-index" id="projects" aria-labelledby="projects-title">
-        <header class="project-index-heading">
-          <h2 id="projects-title">Projects</h2>
-          <p>Interactive learning across art, culture, education and everyday life.</p>
-        </header>
+    <section class="project-library" id="projects"><header class="section-intro"><h2>{ui.all}</h2><p>{ui.allIntro}</p></header>{(['culture','work','nature'] as const).map(group=>{const items=projects.filter(project=>project.group===group).sort((a,b)=>(projectOrder[a.slug ?? ''] ?? 99)-(projectOrder[b.slug ?? ''] ?? 99));return <section class="library-group"><header><h3>{groupNames[group]}</h3><span>{items.length}</span></header><div class="project-grid">{items.map(project=>{const key=project.slug ?? 'coquillages';return <article class:list={['project-card', `project-card--${key}`, { 'project-card--lead': leadProjects.has(key) }]} style={`--project-color:${project.color}`}><a class="project-card-image" href={project.slug?caseUrl(project.slug):project.live}><img src={`${base}${project.image}`} alt="" loading="lazy" /></a><div class="project-card-copy"><div class="project-meta"><span class="project-number">{projectNumbers[key]}</span><span class="project-format">{projectFormats[key]}</span><span class="project-topic">{project.tags.at(-1)}</span></div><h4><a href={project.slug?caseUrl(project.slug):project.live}>{project.title}</a></h4><p>{project.text}</p><div class="project-actions">{project.slug&&<a href={caseUrl(project.slug)}>{ui.caseStudy} <span>→</span></a>}<a class="live-action" href={project.live}>{ui.live} <span>↗</span></a></div></div></article>})}</div></section>})}</section>
 
-        <section class="project-group project-group--culture" aria-labelledby="culture-projects">
-          <header class="project-group-heading"><p>01</p><h3 id="culture-projects">Culture &amp; museums</h3><span>{lang === 'de' ? '7 Projekte' : lang === 'fr' ? '7 projets' : '7 projects'}</span></header>
-          <div class="project-mosaic">
-          <article class="project-tile project-tile--advent">
-            <div class="tile-copy">
-              <p class="tile-number"><span>01</span><span>{lang === 'de' ? 'Interaktiver Adventkalender' : lang === 'fr' ? 'Calendrier de l’Avent interactif' : 'Interactive Advent calendar'}</span><span>{lang === 'de' ? 'Kunstvermittlung' : lang === 'fr' ? 'Médiation artistique' : 'Art learning'}</span></p>
-              <h3><a class="tile-main-link" href={`${base}projects/advent`}>Atelier des<br /><em>possibles</em></a></h3>
-              <p>{lang === 'de' ? '24 Künstlerinnen, kurze Geschichten und jeden Tag ein kleines Experiment.' : lang === 'fr' ? '24 artistes, de courtes histoires et une petite expérience à découvrir chaque jour.' : '24 women artists, short stories and a small creative experiment for every day.'}</p>
-            </div>
-            <div class="tile-art advent-sky" aria-hidden="true"><img src={`${base}images/advent/cover.png`} alt="" width="1200" height="760" /><i></i><i></i><i></i></div>
-            <a class="tile-experience" href={`https://salonformat.github.io/ADVENT-web/?lang=${lang}`}>Experience <span class="ui-arrow ui-arrow-external" aria-hidden="true"></span></a>
-          </article>
+    <section class="working-method"><header><h2>{ui.how}</h2><p>{ui.howIntro}</p></header><p class="method-statement">{methodStatement}</p></section>
 
-          <article class="project-tile project-tile--memory">
-            <div class="tile-copy">
-              <p class="tile-number"><span>02</span><span>Culture</span><span>Visual learning</span></p>
-              <h3><a class="tile-main-link" href={`${base}projects/what-stays`}>What<br /><em>stays?</em></a></h3>
-              <p>Look for 30 seconds, draw from memory, then discover what your eyes held on to.</p>
-            </div>
-            <div class="tile-art memory-tile-art" aria-hidden="true">
-              <img src={`${base}images/what-stays/harvesters-met.jpg`} alt="" />
-              <span></span>
-            </div>
-            <a class="tile-experience" href="https://museumexperience.salonformat.com/?lang=en">Experience <span class="ui-arrow ui-arrow-external" aria-hidden="true"></span></a>
-          </article>
+    <section class="about about--concise" id="about"><div class="about-heading"><p class="section-label">{ui.aboutLabel}</p><h2>{ui.about}</h2><p>{tr({en:'Hi, I’m Isabella Kohout, a designer, illustrator, art educator and learning experience designer based in Vienna.',de:'Hi, ich bin Isabella Kohout – Designerin, Illustratorin, Kunstpädagogin und Learning Experience Designerin in Wien.',fr:'Bonjour, je suis Isabella Kohout, designer, illustratrice, pédagogue en arts et learning experience designer à Vienne.'})}</p></div><figure class="about-portrait"><img src={`${base}images/about/isabella-kohout.jpg`} alt="Portrait of Isabella Kohout" /></figure><div class="about-copy"><div class="about-story"><p>{tr({en:'I studied photography at die Graphische and Art Education at the University of Applied Arts Vienna, and spent several years teaching art and design. That experience still shapes the work: how can design help someone understand, remember and want to take part?',de:'Ich habe Fotografie an der Graphischen und Kunstpädagogik an der Universität für angewandte Kunst Wien studiert und mehrere Jahre Kunst und Design unterrichtet. Diese Erfahrung prägt meine Arbeit bis heute: Wie kann Gestaltung Menschen helfen, etwas zu verstehen, zu behalten und selbst aktiv zu werden?',fr:'J’ai étudié la photographie à la Graphische et la pédagogie artistique à l’Université des arts appliqués de Vienne, puis enseigné l’art et le design pendant plusieurs années. Cette expérience guide toujours mon travail : comment le design peut-il aider à comprendre, à retenir et à participer ?'})}</p></div><div class="about-salon"><h3>Salon Format</h3><p>{tr({en:'Salon Format is the practice I lead. Depending on the project, I bring together learning design, visual communication, illustration and digital interaction. I develop museum and cultural projects, visual science communication, onboarding and professional learning, interactive courses and visual learning for adults and young people.',de:'Salon Format ist die von mir geleitete Praxis. Je nach Projekt verbinde ich Learning Design, visuelle Kommunikation, Illustration und digitale Interaktion. Ich entwickle Museums- und Kulturprojekte, visuelle Wissenschaftskommunikation, Onboarding und berufliche Weiterbildung, interaktive Kurse und visuelle Lernangebote für Erwachsene und junge Menschen.',fr:'Salon Format est la pratique que je dirige. Selon les projets, je réunis learning design, communication visuelle, illustration et interaction numérique. Je crée des projets culturels et muséaux, de la communication scientifique visuelle, des parcours d’intégration et de formation, des cours interactifs et des expériences visuelles pour adultes et jeunes publics.'})}</p></div></div></section>
 
-          <article class="project-tile project-tile--infinite">
-            <div class="tile-copy">
-              <p class="tile-number"><span>03</span><span>Culture</span><span>Education</span></p>
-              <h3><a class="tile-main-link" href={`${base}projects/infinite`}>Into the <em>Infinite</em></a></h3>
-              <p>An interactive introduction to repetition, perception and Yayoi Kusama’s artistic world.</p>
-            </div>
-            <div class="tile-art" aria-hidden="true"><img src={`${base}images/kusama/figure.png`} alt="" /></div>
-            <a class="tile-experience" href="https://infinite.salonformat.com/">Experience <span class="ui-arrow ui-arrow-external" aria-hidden="true"></span></a>
-          </article>
+    <section class="contact contact--pathways" id="contact"><img src={`${base}brand/salon-format-mark.png`} alt="" /><div><p class="section-label">{ui.contactLabel}</p><h2>{ui.contact}</h2><p class="contact-body">{ui.contactBody}</p><div class="contact-paths">{tr({en:['Museum or cultural project','Workplace learning','Something else'],de:['Museum oder Kulturprojekt','Lernen im Beruf','Etwas anderes'],fr:['Projet muséal ou culturel','Formation professionnelle','Autre projet']}).map(label=><a href={`mailto:salonformat.studio@gmail.com?subject=${encodeURIComponent(label)}`}>{label} <span>↗</span></a>)}</div><a class="contact-email" href="mailto:salonformat.studio@gmail.com">salonformat.studio@gmail.com</a></div></section>
+  </main>
+  <I18nRuntime lang={lang} />
+  <script is:inline>
+    const previewFrames = [...document.querySelectorAll('.hero-slide-media iframe[data-src]')];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 
-          <article class="project-tile project-tile--emilie">
-            <div class="tile-copy">
-              <p class="tile-number"><span>04</span><span>Culture</span></p>
-              <h3><a class="tile-main-link" href={`${base}projects/emilie`}>Emilie Flöge:<br /><em>Movement Through Fabric</em></a></h3>
-              <p>A digital museum experience about clothing, movement and creative freedom.</p>
-            </div>
-            <div class="tile-art" aria-hidden="true"><img src={`${base}images/emilie/figure.png`} alt="" /></div>
-            <a class="tile-experience" href="https://emilie.salonformat.com/?lang=en">Experience <span class="ui-arrow ui-arrow-external" aria-hidden="true"></span></a>
-          </article>
+    if (previewFrames.length && !reducedMotion && !connection?.saveData && !/(^|-)2g$/.test(connection?.effectiveType || '')) {
+      const loadFrame = (frame) => {
+        if (frame.src) return;
+        frame.addEventListener('load', () => frame.classList.add('is-ready'), { once:true });
+        frame.src = frame.dataset.src;
+      };
+      const loadPreviews = () => {
+        loadFrame(previewFrames[0]);
+        const idle = window.requestIdleCallback || ((callback) => setTimeout(callback, 900));
+        idle(() => previewFrames.slice(1).forEach(loadFrame), { timeout:2200 });
+      };
+      if (document.readyState === 'complete') loadPreviews();
+      else window.addEventListener('load', loadPreviews, { once:true });
+    }
 
-          <article class="project-tile project-tile--form">
-            <div class="tile-copy">
-              <p class="tile-number"><span>05</span><span>Culture</span><span>Interactive learning</span></p>
-              <h3><a class="tile-main-link" href={`${base}projects/formgefuehl`}>Formgefühl.<br /><em>A Feel for Form.</em></a></h3>
-              <p>Design a pattern and step inside it. Discover the Wiener Werkstätte through making.</p>
-            </div>
-            <div class="tile-art" aria-hidden="true"><img src={`${base}images/formgefuehl/room.png`} alt="" width="1280" height="502" decoding="async" /></div>
-            <a class="tile-experience" href="https://form.salonformat.com/?lang=en">Experience <span class="ui-arrow ui-arrow-external" aria-hidden="true"></span></a>
-          </article>
-          <article class="project-tile project-tile--jardin">
-            <div class="tile-copy">
-              <p class="tile-number"><span>06</span><span>Culture</span><span>Interactive learning</span></p>
-              <h3><a class="tile-main-link" href={`${base}projects/jardin`}>Un jardin<br /><em>à soi.</em></a></h3>
-              <p>{lang === 'de' ? 'Entdecke Kunst auf Stoff und gestalte dein eigenes Muster.' : lang === 'fr' ? 'Découvrez l’art sur le tissu et créez votre propre motif.' : 'Discover art on fabric and create a pattern of your own.'}</p>
-            </div>
-            <div class="tile-art" aria-hidden="true"><img src={`${base}images/jardin/flowers.jpg`} alt="" loading="lazy" /></div>
-            <a class="tile-experience" href={`https://salonformat.github.io/jardin/#/${lang}/jardin`}>Experience <span class="ui-arrow ui-arrow-external" aria-hidden="true"></span></a>
-          </article>
-          <article class="project-tile project-tile--hotel">
-            <div class="tile-copy">
-              <p class="tile-number"><span>07</span><span>Culture</span><span>Interactive history</span></p>
-              <h3><a class="tile-main-link" href={`${base}projects/hotel`}>Hotel<br /><em>Wien.</em></a></h3>
-              <p>{lang === 'de' ? 'Sechs Wiener Hotels erzählen, wie sich Reisen und Übernachten seit 1600 verändert haben.' : lang === 'fr' ? 'Six hôtels viennois racontent l’évolution du voyage et de l’hébergement depuis 1600.' : 'Six Viennese hotels reveal how travel and overnight stays have changed since 1600.'}</p>
-            </div>
-            <div class="tile-art" aria-hidden="true"><img src={`${base}images/hotel/house.jpg`} alt="" loading="lazy" /></div>
-            <a class="tile-experience" href="https://salonformat.github.io/hotel/">{lang === 'de' ? 'Experience öffnen' : lang === 'fr' ? 'Ouvrir' : 'Experience'} <span class="ui-arrow ui-arrow-external" aria-hidden="true"></span></a>
-          </article>
-          </div>
-        </section>
+    const projectReveal = document.querySelector('[data-project-reveal]');
 
-        <section class="project-group project-group--work" aria-labelledby="work-projects">
-          <header class="project-group-heading"><p>02</p><h3 id="work-projects">Learning at work</h3><span>3 projects</span></header>
-          <div class="project-mosaic">
-          <article class="project-tile project-tile--first-aid">
-            <div class="tile-copy">
-              <p class="tile-number"><span>08</span><span>Professional learning</span><span>Education</span></p>
-              <h3><a class="tile-main-link" href={`${base}projects/first-aid`}>What if I <em>get it wrong?</em></a></h3>
-              <p>A bilingual first-aid experience that makes room for uncertainty before practical training.</p>
-            </div>
-            <div class="tile-art" aria-hidden="true"><img src={`${base}images/first-aid/experience-preview.png`} alt="" /></div>
-            <a class="tile-experience" href="https://salonformat.github.io/learning-experience-medizin/">Experience <span class="ui-arrow ui-arrow-external" aria-hidden="true"></span></a>
-          </article>
+    if (projectReveal) {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-          <article class="project-tile project-tile--learning">
-            <div class="tile-copy">
-              <p class="tile-number"><span>09</span><span>Professional learning</span><span>Education</span></p>
-              <h3><a class="tile-main-link" href={`${base}projects/learning`}>Learning,<br /><em>Differently</em></a></h3>
-              <p>A short course for designing around a learner’s real situation.</p>
-            </div>
-            <div class="tile-art" aria-hidden="true"><img src={`${base}images/learning-differently-preview.png`} alt="" /></div>
-            <a class="tile-experience" href="https://getlarge.github.io/learning-differently/">Experience <span class="ui-arrow ui-arrow-external" aria-hidden="true"></span></a>
-          </article>
+      if (reduceMotion || !('IntersectionObserver' in window)) {
+        projectReveal.classList.add('is-open');
+      } else {
+        const revealObserver = new IntersectionObserver(([entry], observer) => {
+          if (!entry?.isIntersecting) return;
+          projectReveal.classList.add('is-open');
+          observer.disconnect();
+        }, { threshold: 0.18 });
 
-          <article class="project-tile project-tile--hr">
-            <div class="tile-copy">
-              <p class="tile-number"><span>10</span><span>Professional learning</span><span>Onboarding</span></p>
-              <h3><a class="tile-main-link" href={`${base}projects/hr`}>First<br /><em>100 Days</em></a></h3>
-              <p>An adaptable 100-day onboarding journey that connects short learning prompts with real work.</p>
-            </div>
-            <div class="tile-art" aria-hidden="true"><img src={`${base}images/first-100-days/journey-ink.png`} alt="" /></div>
-            <a class="tile-experience" href="https://hr.salonformat.com/">Experience <span class="ui-arrow ui-arrow-external" aria-hidden="true"></span></a>
-          </article>
-          </div>
-        </section>
-
-        <section class="project-group project-group--young" aria-labelledby="young-projects">
-          <header class="project-group-heading"><p>03</p><h3 id="young-projects">{shellCopy.group}</h3><span>{shellCopy.count}</span></header>
-          <div class="project-mosaic">
-          <article class="project-tile project-tile--elio">
-            <div class="tile-copy">
-              <p class="tile-number"><span>11</span><span>Education</span><span>Young audiences</span></p>
-              <h3><a class="tile-main-link" href={`${base}projects/elio`}>Elio’s Ocean<br /><em>Investigation</em></a></h3>
-              <p>A child’s drawing becomes an ocean investigation.</p>
-            </div>
-            <div class="tile-art" aria-hidden="true">
-              <img class="elio-tile-ocean" src={`${base}images/elio/ocean-collage.png`} alt="" />
-              <img class="elio-tile-creature" src={`${base}images/elio/elios-wesen.png`} alt="" />
-            </div>
-            <a class="tile-experience" href="https://ocean.salonformat.com/en/">Experience <span class="ui-arrow ui-arrow-external" aria-hidden="true"></span></a>
-          </article>
-          <article class="project-tile project-tile--coquillages" id="coquillages">
-            <div class="tile-copy">
-              <p class="tile-number"><span>12</span><span>{lang === 'de' ? 'Natur' : 'Nature'}</span><span>Interactive learning</span></p>
-              <h3><a class="tile-main-link" href={shellsUrl}>Coquillages</a></h3>
-              <p>{shellCopy.body}</p>
-            </div>
-            <div class="tile-art" aria-hidden="true">
-              <img src={`${base}images/coquillages/atlantic.webp`} width="1536" height="1024" loading="lazy" decoding="async" alt="" />
-            </div>
-            <a class="tile-experience" href={shellsUrl}>{shellCopy.action} <span class="ui-arrow ui-arrow-external" aria-hidden="true"></span></a>
-          </article>
-          </div>
-        </section>
-
-        <aside class="capabilities" aria-labelledby="capabilities-title">
-          <h3 id="capabilities-title">What we do</h3>
-          <ul>
-            <li>Learning experience design</li>
-            <li>Interactive courses</li>
-            <li>Professional learning &amp; development</li>
-            <li>Learning for young audiences</li>
-            <li>Museum &amp; cultural experiences</li>
-            <li>Illustration &amp; visual storytelling</li>
-          </ul>
-        </aside>
-      </section>
-
-      <section class="about" id="about" aria-labelledby="about-title">
-        <div class="about-heading">
-          <p class="section-label">Studio &amp; practice</p>
-          <h2 id="about-title">About</h2>
-          <p>Hi, I’m Isabella Kohout, a designer, art educator and learning experience designer based in Vienna.</p>
-        </div>
-        <figure class="about-portrait">
-          <img src={`${base}images/about/isabella-kohout.jpg`} alt="Portrait of Isabella Kohout" />
-        </figure>
-        <div class="about-copy">
-          <div class="about-story">
-            <p>I studied photography at die Graphische and Art Education at the University of Applied Arts Vienna. Along the way, I worked in film, architecture and editorial design, lived and worked in Austria and France, and eventually spent several years teaching art and design.</p>
-            <p>Teaching changed the way I think about design. It made me interested in what happens after something looks good: whether people understand it, want to explore it, remember it, or feel invited to take part.</p>
-            <p>Today, my work brings together graphic design, illustration, art, education, storytelling and digital interaction. I’m particularly interested in creating learning experiences that feel intuitive, visual and engaging — experiences people actually want to spend time with.</p>
-          </div>
-          <div class="about-salon">
-            <h3>Salon Format</h3>
-            <p class="about-salon-intro">Salon Format is an independent collaborative practice led by Isabella Kohout.</p>
-            <p>Depending on the project, we bring together different perspectives and skills across learning design, visual communication, illustration and digital interaction.</p>
-            <p>We develop interactive courses, digital experiences, onboarding programmes and role-based learning for new employees, museum and cultural projects, and visual learning materials for adults and young people.</p>
-            <p>Our projects can take very different forms, but they share the same approach: making ideas easier to explore and understand through thoughtful design, interaction and storytelling.</p>
-            <p>Salon Format is also a space for experimentation — bringing together illustration, technology, sound, movement and whatever else helps an idea come to life.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="contact" id="contact" aria-labelledby="contact-title">
-        <img src={`${base}brand/salon-format-mark.png`} alt="" />
-        <div>
-          <p class="section-label">Start a conversation</p>
-          <h2 id="contact-title">Would you like to work together?</h2>
-          <a class="contact-email" href="mailto:salonformat.studio@gmail.com">salonformat.studio@gmail.com</a>
-        </div>
-      </section>
-    </main>
-    <script>
-      const scratch = document.querySelector('.scratch-reveal');
-      const canvas = scratch?.querySelector('.scratch-canvas');
-      if (scratch instanceof HTMLElement && canvas instanceof HTMLCanvasElement) {
-        const context = canvas.getContext('2d');
-        let drawing = false;
-
-        const prepareCanvas = () => {
-          const rect = scratch.getBoundingClientRect();
-          const ratio = Math.min(window.devicePixelRatio || 1, 2);
-          canvas.width = Math.round(rect.width * ratio);
-          canvas.height = Math.round(rect.height * ratio);
-          canvas.style.width = `${rect.width}px`;
-          canvas.style.height = `${rect.height}px`;
-          context?.setTransform(ratio, 0, 0, ratio, 0, 0);
-          if (context) {
-            context.globalCompositeOperation = 'source-over';
-            context.fillStyle = '#2823e8';
-            context.fillRect(0, 0, rect.width, rect.height);
-          }
-        };
-
-        const scratchAt = (event) => {
-          if (!context) return;
-          const rect = canvas.getBoundingClientRect();
-          context.globalCompositeOperation = 'destination-out';
-          context.beginPath();
-          context.arc(event.clientX - rect.left, event.clientY - rect.top, Math.max(28, rect.width * .07), 0, Math.PI * 2);
-          context.fill();
-          scratch.classList.add('is-started');
-        };
-
-        canvas.addEventListener('pointerdown', (event) => {
-          drawing = true;
-          canvas.setPointerCapture(event.pointerId);
-          scratchAt(event);
-        });
-        canvas.addEventListener('pointermove', (event) => drawing && scratchAt(event));
-        canvas.addEventListener('pointerup', () => { drawing = false; });
-        canvas.addEventListener('pointercancel', () => { drawing = false; });
-        scratch.addEventListener('keydown', (event) => {
-          if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            scratch.classList.add('is-revealed', 'is-started');
-          }
-        });
-        prepareCanvas();
-        window.addEventListener('resize', prepareCanvas, { passive: true });
+        revealObserver.observe(projectReveal);
       }
-    </script>
-    <I18nRuntime lang={lang} />
-  </body>
+    }
+  </script>
+</body>
 </html>
