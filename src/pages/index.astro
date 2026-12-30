@@ -50,7 +50,6 @@ const practices = tr({
 });
 
 const projects = [
-  {group:'culture',slug:'advent',title:'Atelier des possibles',image:'images/advent/cover.png',color:'#2524db',text:tr({en:'24 women artists, short stories and a creative experiment for every day.',de:'24 Künstlerinnen, kurze Geschichten und jeden Tag ein kreatives Experiment.',fr:'24 artistes, de courtes histoires et une expérience créative chaque jour.'}),tags:tr({en:['Art learning','Seasonal'],de:['Kunstvermittlung','Saisonal'],fr:['Médiation artistique','Saisonnier']}),live:`https://advent.salonformat.com/?lang=${lang}`},
   {group:'culture',slug:'what-stays',title:tr({en:'What stays?',de:'Was bleibt?',fr:'Qu’est-ce qui reste ?'}),image:'images/what-stays/harvesters-met.jpg',color:'#ed1c24',text:tr({en:'Look, draw from memory and discover what your eyes held on to.',de:'Anschauen, aus der Erinnerung zeichnen und entdecken, was hängen bleibt.',fr:'Regarder, dessiner de mémoire et découvrir ce que le regard a retenu.'}),tags:tr({en:['Museums','Visual memory'],de:['Museum','Visuelles Gedächtnis'],fr:['Musées','Mémoire visuelle']}),live:`https://museumexperience.salonformat.com/?lang=${lang}`},
   {group:'culture',slug:'infinite',title:'Into the Infinite',image:'images/kusama/figure.png',color:'#f0362f',text:tr({en:'An interactive introduction to repetition, perception and Kusama’s work.',de:'Eine interaktive Einführung in Wiederholung, Wahrnehmung und Kusamas Werk.',fr:'Une introduction interactive à la répétition, la perception et l’œuvre de Kusama.'}),tags:tr({en:['Art','Perception'],de:['Kunst','Wahrnehmung'],fr:['Art','Perception']}),live:'https://infinite.salonformat.com/'},
   {group:'culture',slug:'emilie',title:'Emilie Flöge',image:'images/emilie/figure.png',color:'#17100e',text:tr({en:'Clothing, movement and creative freedom in a digital museum experience.',de:'Kleidung, Bewegung und kreative Freiheit als digitale Museumsexperience.',fr:'Vêtement, mouvement et liberté créative dans une expérience muséale numérique.'}),tags:tr({en:['Fashion history','Interaction'],de:['Modegeschichte','Interaktion'],fr:['Histoire de la mode','Interaction']}),live:`https://emilie.salonformat.com/?lang=${lang}`},
@@ -72,7 +71,6 @@ const projectFormats: Record<string, string> = {
   emilie: tr({en:'Digital museum experience',de:'Digitale Museumsexperience',fr:'Expérience muséale numérique'}),
   infinite: tr({en:'Interactive art experience',de:'Interaktive Kunstexperience',fr:'Expérience artistique interactive'}),
   hotel: tr({en:'Interactive history experience',de:'Interaktive Geschichtsexperience',fr:'Expérience historique interactive'}),
-  advent: tr({en:'Digital art calendar',de:'Digitaler Kunstkalender',fr:'Calendrier artistique numérique'}),
   hr: tr({en:'Onboarding experience',de:'Onboarding-Experience',fr:'Parcours d’intégration interactif'}),
   'first-aid': tr({en:'Professional learning experience',de:'Interaktive Weiterbildung',fr:'Expérience de formation professionnelle'}),
   learning: tr({en:'Interactive learning course',de:'Interaktiver Lernkurs',fr:'Cours d’apprentissage interactif'}),
@@ -80,24 +78,23 @@ const projectFormats: Record<string, string> = {
   coquillages: tr({en:'Interactive science experience',de:'Interaktive Wissenschaftsexperience',fr:'Expérience scientifique interactive'}),
 };
 const projectNumbers: Record<string, string> = {
-  'what-stays':'01', formgefuehl:'02', jardin:'03', emilie:'04', infinite:'05', hotel:'06', advent:'07',
-  hr:'08', 'first-aid':'09', learning:'10', elio:'11', coquillages:'12'
+  hotel:'01', 'what-stays':'02', formgefuehl:'03', jardin:'04', emilie:'05', infinite:'06',
+  hr:'07', 'first-aid':'08', learning:'09', elio:'10', coquillages:'11'
 };
 const projectOrder: Record<string, number> = {
-  'what-stays': 0,
-  formgefuehl: 1,
-  jardin: 2,
-  emilie: 3,
-  infinite: 4,
-  hotel: 5,
-  advent: 6,
+  hotel: 0,
+  'what-stays': 1,
+  formgefuehl: 2,
+  jardin: 3,
+  emilie: 4,
+  infinite: 5,
   hr: 0,
   'first-aid': 1,
   learning: 2,
   elio: 0,
   coquillages: 1,
 };
-const leadProjects = new Set(['what-stays', 'hr', 'elio', 'coquillages']);
+const leadProjects = new Set(['hotel', 'jardin', 'hr', 'elio', 'coquillages']);
 const methodStatement = tr({
   en:'I look for the clearest way into the subject: who it is for, what should become understandable and what people can do rather than only read. From there, story, illustration and interaction grow together — and the experience is tried, adjusted and made ready for its real setting.',
   de:'Ich beginne bei den Menschen, für die das Projekt gedacht ist: Was sollen sie verstehen? Was können sie selbst ausprobieren? Daraus entwickle ich eine klare Geschichte und verbinde sie mit Illustration und Interaktion. Anschließend teste und überarbeite ich die Experience, bis sie in ihrem echten Umfeld funktioniert.',
